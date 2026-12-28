@@ -28,8 +28,10 @@ export async function runLevel1(world, sound, onComplete) {
     world.addBuilding(0, -270, 18, 7, 14, 0xf1f5f9, 0x7c2d12);
 
     const car = world.addCar(0, 290, 0xdc2626);
+    car.rotation.y = Math.PI;
     world.activeVehicleMesh = car;
     world.her.group.position.set(0, 0, 290);
+    world.her.group.rotation.y = Math.PI;
     world.her.group.visible = false;
     world.tushar.group.visible = false;
     world.inVehicle = 'car';

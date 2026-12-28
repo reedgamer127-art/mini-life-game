@@ -434,7 +434,8 @@ export class WorldEngine {
     const crownMat = new THREE.MeshStandardMaterial({ color: 0x1e4d2b, roughness: 0.8 });
 
     const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, count);
-    const crowns = new THREE.InstancedMesh(crownGeo, crownMat, count);
+    const c1 = new THREE.InstancedMesh(crownGeo1, crownMat, count);
+    const c2 = new THREE.InstancedMesh(crownGeo2, crownMat, count);
 
     const dummy = new THREE.Object3D();
     let placed = 0;
