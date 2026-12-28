@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalsa &amp; Beyond — Our Story Adventure</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- Camera Viewfinder Overlay (for Tea Estate & Waterfall Photos) -->
+  <div id="viewfinder-overlay" class="hidden">
+    <div class="vf-frame">
+      <div class="vf-corner tl"></div><div class="vf-corner tr"></div>
+      <div class="vf-corner bl"></div><div class="vf-corner br"></div>
+      <div class="vf-center">+</div>
+      <div class="vf-info" id="vf-info">AIM AT SCENIC SPOT &amp; PRESS SPACE OR CLICK TO SNAP (0/3)</div>
+    </div>
+  </div>
+
+  <!-- On-Screen Action / Rhythm Prompt Bar (for 3D In-World Challenges) -->
+  <div id="action-bar" class="action-bar hidden">
+    <div id="action-bar-title" class="action-bar-title">CHALLENGE</div>
+    <div id="action-bar-sub" class="action-bar-sub">Press SPACE</div>
+    <div class="action-progress-track">
+      <div id="action-progress-fill" class="action-progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- Title / Start Screen -->
+  <div id="title-screen" class="overlay-screen active">
+    <div class="title-card">
+      <div class="title-badge">UNREAL-STYLE 3D STORY ADVENTURE</div>
+      <h1>Kalsa &amp; Beyond</h1>
+      <p class="title-subtitle">
+        A lush 3D journey of misty Western Ghats hills, waterfalls, wrong turns, badminton rallies, coffee, and a thousand little moments.
+      </p>
+      <div class="controls-preview">
+        <span><b>WASD / Arrows</b> Move</span>
+        <span><b>Drag Mouse</b> Camera</span>
+        <span><b>H / Shift</b> Hold Hands</span>
+        <span><b>Space / Click</b> Action</span>
+        <span><b>E</b> Interact</span>
+      </div>
+      <div class="title-actions">
+        <button id="btn-start-game" class="btn-primary">Begin Our Journey</button>
+        <div class="chapter-row">
+          <button class="btn-chapter" data-level="1">Part 1: Kalsa Trip</button>
+          <button class="btn-chapter" data-level="2">Part 2: Badminton</button>
+          <button class="btn-chapter" data-level="3">Part 3: Olives Cafe</button>
+          <button class="btn-chapter" data-level="4">Part 4: Bunk &amp; Shop</button>
+        </div>
+      </div>
+      <p class="audio-hint">🔊 Best experienced with sound on — realistic nature, footsteps, breathing &amp; ambience included.</p>
+    </div>
+  </div>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-panel level-panel">
+        <div id="hud-chapter" class="hud-label">PART 1 · DAY 1</div>
+        <div id="hud-title" class="hud-value">Midnight Arrival in Kalsa</div>
+      </div>
+
+      <div class="hud-panel compass-panel">
+        <div class="compass-arrow" id="compass-arrow">▲</div>
+        <div class="compass-info">
+          <div id="compass-target" class="compass-target">Follow the path</div>
+          <div id="compass-distance" class="compass-distance">0m away</div>
+        </div>
+      </div>
+
+      <div class="hud-panel stats-panel">
+        <button id="btn-mute" class="icon-btn" title="Toggle Sound">🔊</button>
+        <div id="hud-budget" class="budget-pill hidden">₹4700</div>
+        <div id="hud-handhold" class="handhold-pill hidden">🤝 Holding Hands</div>
+      </div>
+    </div>
+
+    <div class="hud-objective" id="hud-objective">
+      <div class="obj-title">CURRENT OBJECTIVE</div>
+      <div id="obj-text" class="obj-text">Drive through the night to Kalsa</div>
+      <div id="obj-sub" class="obj-sub">Use W / Up Arrow to drive forward</div>
+    </div>
+
+    <div id="meter-container" class="meter-container hidden">
+      <div id="meter-label" class="meter-label">Stamina</div>
+      <div class="meter-track">
+        <div id="meter-fill" class="meter-fill"></div>
+      </div>
+    </div>
+
+    <div id="interact-prompt" class="interact-prompt hidden">
+      Press <kbd>E</kbd> to interact
+    </div>
+
+    <div id="dialogue-box" class="dialogue-box hidden">
+      <div id="dialogue-speaker" class="dialogue-speaker">Tushar</div>
+      <div id="dialogue-text" class="dialogue-text"></div>
+    </div>
+
+    <!-- Companion AI Chat Box (Bottom Right) -->
+    <div id="chat-widget" class="chat-widget">
+      <div class="chat-header" id="chat-toggle">
+        <span>💬 Tushar (Always here)</span>
+        <span id="chat-chevron">▾</span>
+      </div>
+      <div class="chat-body" id="chat-body">
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-msg tushar">
+            Hey! Whenever you're tired, lost, or just want to talk, message me right here. I'm right beside you. ❤️
+          </div>
+        </div>
+        <div class="chat-quick-chips">
+          <button class="chip" data-msg="I'm tired">I'm tired</button>
+          <button class="chip" data-msg="Where do we go?">Where do we go?</button>
+          <button class="chip" data-msg="Say something sweet">Say something sweet</button>
+        </div>
+        <form id="chat-form" class="chat-input-row">
+          <input type="text" id="chat-input" placeholder="Ask or tell Tushar anything..." autocomplete="off" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Overlay Modal (used only for menus/shops/dialogues where choices are needed) -->
+  <div id="minigame-overlay" class="overlay-screen hidden">
+    <div id="minigame-content" class="minigame-card"></div>
+  </div>
+
+  <!-- Level Transition -->
+  <div id="transition-overlay" class="overlay-screen hidden">
+    <div class="transition-card">
+      <div id="trans-badge" class="title-badge">CHAPTER COMPLETE</div>
+      <h2 id="trans-title">Next Chapter</h2>
+      <p id="trans-desc"></p>
+      <button id="trans-btn" class="btn-primary">Continue</button>
+    </div>
+  </div>
+
+  <!-- Final Outro Screen -->
+  <div id="outro-screen" class="overlay-screen hidden">
+    <div class="outro-card">
+      <div class="title-badge">THE END · AND OUR BEGINNING</div>
+      <h1>Forever &amp; Always</h1>
+      <p class="outro-story">
+        From a midnight drive to Kalsa, holding hands up misty hills, getting lost on sunny bike rides,
+        nine rejections at Olives Cafe, to sneaking out for colourful clothes and ramen...
+        every single moment led to us.
+      </p>
+      <div class="outro-credit">
+        Game created by <span>Tushar Gowda</span> on how he met the girl of his dreams.
+      </div>
+      <div class="outro-actions">
+        <button id="btn-replay" class="btn-primary">Play Again from Start</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
