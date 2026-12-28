@@ -1,11 +1,11 @@
-import { SoundEngine } from './audio.js';
-import { WorldEngine } from './world.js';
-import { CompanionChat } from './chat.js';
-import { UI } from './ui.js';
-import { runLevel1 } from './levels/level1.js';
-import { runLevel2 } from './levels/level2.js';
-import { runLevel3 } from './levels/level3.js';
-import { runLevel4 } from './levels/level4.js';
+import { SoundEngine } from './audio.js?v=3';
+import { WorldEngine } from './world.js?v=3';
+import { CompanionChat } from './chat.js?v=3';
+import { UI } from './ui.js?v=3';
+import { runLevel1 } from './levels/level1.js?v=3';
+import { runLevel2 } from './levels/level2.js?v=3';
+import { runLevel3 } from './levels/level3.js?v=3';
+import { runLevel4 } from './levels/level4.js?v=3';
 
 const sound = new SoundEngine();
 window.__gameSound = sound;
